@@ -16,6 +16,8 @@
 import AppKit
 import UniformTypeIdentifiers
 
+let commit = ""  // `make` fills in the git commit
+
 enum Shape: Equatable {
     case box(NSRect)
     case arrow(NSPoint, NSPoint)
@@ -414,7 +416,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window = NSWindow(contentRect: canvas.frame,
                           styleMask: [.titled, .closable, .miniaturizable, .resizable],
                           backing: .buffered, defer: false)
-        window.title = "Annotate"
+        window.title = titled("Annotate")
+        NotificationCenter.default.addObserver(forName: NSWindow.didResizeNotification,
+                                               object: window, queue: nil) { [weak self] _ in
+            self?.fitImage()
+        }
         scroll.documentView = canvas
         scroll.hasVerticalScroller = true
         scroll.hasHorizontalScroller = true
@@ -518,7 +524,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             image.size = NSSize(width: CGFloat(pxW) / scale, height: CGFloat(pxH) / scale)
         }
         canvas.image = image
-        window.title = title
+        window.title = titled(title)
         if let screen = window.screen ?? NSScreen.main {
             let avail = screen.visibleFrame.insetBy(dx: 40, dy: 40)
             let chrome = window.frame.height - window.contentLayoutRect.height
@@ -530,6 +536,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             scroll.magnification = fit
             window.center()
         }
+    }
+
+    private func titled(_ title: String) -> String {
+        commit.isEmpty ? title : "\(title) — \(commit)"
+    }
+
+    // The image follows the window: resizing grows or shrinks it to fit.
+    private func fitImage() {
+        guard let size = canvas.image?.size, size.width > 0, size.height > 0 else { return }
+        let room = scroll.frame.size
+        scroll.magnification = min(room.width / size.width, room.height / size.height)
     }
 
     private func buildMenu() {

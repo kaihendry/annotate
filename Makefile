@@ -1,11 +1,12 @@
 PREFIX ?= /usr/local
 APP     = Annotate.app
 COLOUR ?= 0066FF
+COMMIT := $(shell git rev-parse --short HEAD 2>/dev/null)
 
 .PHONY: install app icon test colour colour-reset clean
 
-annotate: Annotate.swift
-	swiftc -O $< -o $@
+annotate: Annotate.swift $(wildcard .git/logs/HEAD)
+	sed 's/^let commit = ""/let commit = "$(COMMIT)"/' $< | swiftc -O - -o $@
 
 app: annotate Info.plist Resources/Annotate.icns
 	rm -rf $(APP)
