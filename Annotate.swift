@@ -424,6 +424,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         scroll.documentView = canvas
         scroll.hasVerticalScroller = true
         scroll.hasHorizontalScroller = true
+        scroll.autohidesScrollers = true
         scroll.allowsMagnification = true
         scroll.minMagnification = 0.05
         scroll.maxMagnification = 8
@@ -533,7 +534,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                           (avail.height - chrome) / image.size.height)
             window.setContentSize(NSSize(width: max(window.contentMinSize.width, image.size.width * fit),
                                          height: image.size.height * fit))
-            scroll.magnification = fit
+            fitImage()
             window.center()
         }
     }

@@ -3,3 +3,4 @@ Annotate.app/
 test-*.png
 !test-terminal.png
 !test-annotated.png
+.DS_Store
